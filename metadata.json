@@ -1,0 +1,7 @@
+{
+  "name": "AuraSpa AI",
+  "description": "SaaS platform for small spas featuring AI-powered facial and body simulations, treatment recommendations, and marketing content generation.",
+  "requestFramePermissions": [
+    "camera"
+  ]
+}

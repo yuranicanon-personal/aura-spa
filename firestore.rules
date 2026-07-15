@@ -1,0 +1,70 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin') ||
+        (request.auth.token.email == "yurani.canon.newshore@gmail.com" && request.auth.token.email_verified == true)
+      );
+    }
+
+    function belongsToSpa(spaId) {
+      return isAuthenticated() && (spaId == request.auth.uid || isAdmin());
+    }
+
+    match /spas/{spaId} {
+      allow read: if isAuthenticated();
+      allow write: if isOwner(spaId) || isAdmin();
+    }
+
+    match /clients/{clientId} {
+      allow read: if isAuthenticated() && (resource == null || resource.data.spaId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && (request.resource.data.spaId == request.auth.uid || isAdmin());
+      allow update: if isAuthenticated() && (resource.data.spaId == request.auth.uid || isAdmin());
+      allow delete: if isAuthenticated() && (resource.data.spaId == request.auth.uid || isAdmin());
+    }
+
+    match /treatments/{treatmentId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && (request.resource.data.spaId == request.auth.uid || isAdmin());
+      allow update: if isAuthenticated() && (resource.data.spaId == request.auth.uid || isAdmin());
+      allow delete: if isAuthenticated() && (resource.data.spaId == request.auth.uid || isAdmin());
+    }
+
+    match /appointments/{appointmentId} {
+      allow read: if isAuthenticated() && (resource == null || resource.data.spaId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && (request.resource.data.spaId == request.auth.uid || isAdmin());
+      allow update: if isAuthenticated() && (resource.data.spaId == request.auth.uid || isAdmin());
+      allow delete: if isAuthenticated() && (resource.data.spaId == request.auth.uid || isAdmin());
+    }
+
+    match /campaigns/{campaignId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated() && (request.resource.data.spaId == request.auth.uid || isAdmin());
+      allow update: if isAuthenticated() && (resource.data.spaId == request.auth.uid || isAdmin());
+      allow delete: if isAuthenticated() && (resource.data.spaId == request.auth.uid || isAdmin());
+    }
+
+    match /body_measurements/{measurementId} {
+      allow read: if isAuthenticated() && (resource == null || resource.data.spaId == request.auth.uid || isAdmin());
+      allow create: if isAuthenticated() && (request.resource.data.spaId == request.auth.uid || isAdmin());
+      allow update: if isAuthenticated() && (resource.data.spaId == request.auth.uid || isAdmin());
+      allow delete: if isAuthenticated() && (resource.data.spaId == request.auth.uid || isAdmin());
+    }
+    
+    match /users/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if isOwner(userId) || isAdmin();
+    }
+  }
+}

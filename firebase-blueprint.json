@@ -1,0 +1,117 @@
+{
+  "entities": {
+    "Spa": {
+      "title": "Spa",
+      "description": "Represents a spa business using the platform.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "ownerEmail": { "type": "string", "format": "email" },
+        "logoUrl": { "type": "string" },
+        "plan": { "type": "string", "enum": ["free", "pro", "premium"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "ownerEmail", "plan"]
+    },
+    "Client": {
+      "title": "Client",
+      "description": "A customer of a specific spa.",
+      "type": "object",
+      "properties": {
+        "spaId": { "type": "string" },
+        "fullName": { "type": "string" },
+        "documentId": { "type": "string" },
+        "phone": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "birthDate": { "type": "string", "format": "date" },
+        "skinType": { "type": "string", "enum": ["seca", "grasa", "mixta", "sensible"] },
+        "skinProblems": { "type": "array", "items": { "type": "string" } },
+        "bloodType": { "type": "string" },
+        "allergies": { "type": "string" },
+        "medicalHistory": { "type": "string" },
+        "observations": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["spaId", "fullName", "documentId", "phone", "email"]
+    },
+    "BodyMeasurement": {
+      "title": "Body Measurement",
+      "description": "Historical body measurements for a client.",
+      "type": "object",
+      "properties": {
+        "clientId": { "type": "string" },
+        "spaId": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" },
+        "weight": { "type": "number" },
+        "height": { "type": "number" },
+        "waist": { "type": "number" },
+        "hip": { "type": "number" },
+        "abdomen": { "type": "number" },
+        "thigh": { "type": "number" },
+        "arm": { "type": "number" },
+        "notes": { "type": "string" }
+      },
+      "required": ["clientId", "spaId", "date", "weight", "waist", "hip", "abdomen", "thigh", "arm"]
+    },
+    "Treatment": {
+      "title": "Treatment",
+      "description": "A service offered by the spa.",
+      "type": "object",
+      "properties": {
+        "spaId": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string", "enum": ["facial", "body"] },
+        "description": { "type": "string" },
+        "duration": { "type": "number", "description": "Duration in minutes" },
+        "price": { "type": "number" },
+        "recommendedSessions": { "type": "number" },
+        "expectedResults": { "type": "string" },
+        "contraindications": { "type": "string" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["spaId", "name", "type", "price", "duration"]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "A scheduled appointment.",
+      "type": "object",
+      "properties": {
+        "spaId": { "type": "string" },
+        "clientId": { "type": "string" },
+        "treatmentId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "time": { "type": "string", "format": "time" },
+        "duration": { "type": "number" },
+        "professional": { "type": "string" },
+        "status": { "type": "string", "enum": ["pendiente", "confirmada", "cancelada"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["spaId", "clientId", "treatmentId", "date", "time", "status"]
+    },
+    "Campaign": {
+      "title": "Campaign",
+      "description": "A marketing campaign.",
+      "type": "object",
+      "properties": {
+        "spaId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "treatmentIds": { "type": "array", "items": { "type": "string" } },
+        "discountType": { "type": "string", "enum": ["percentage", "fixed"] },
+        "discountValue": { "type": "number" },
+        "startDate": { "type": "string", "format": "date" },
+        "endDate": { "type": "string", "format": "date" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["spaId", "name", "startDate", "endDate", "isActive"]
+    }
+  },
+  "firestore": {
+    "/spas/{spaId}": { "schema": "Spa", "description": "Spas" },
+    "/clients/{clientId}": { "schema": "Client", "description": "Clients" },
+    "/treatments/{treatmentId}": { "schema": "Treatment", "description": "Treatments" },
+    "/appointments/{appointmentId}": { "schema": "Appointment", "description": "Appointments" },
+    "/campaigns/{campaignId}": { "schema": "Campaign", "description": "Campaigns" },
+    "/body_measurements/{measurementId}": { "schema": "BodyMeasurement", "description": "Body Measurements" }
+  }
+}
